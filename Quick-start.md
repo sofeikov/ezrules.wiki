@@ -10,6 +10,8 @@ The following need to be installed in order to get through the tutorial
 2. pipenv
 
 # Local setup
+
+## Preparing the environment
 Go the project folder. First, get an test database running:
 
 `./scripts/run_postgres_locally.sh`
@@ -17,6 +19,19 @@ Go the project folder. First, get an test database running:
 This will pull `postgres16` image and run it in a container.
  
 Next, install the dependancies with `pipenv install` and activate the new enviroment with `pipenv shell`.
+
+First, we need to setup the environment. Make sure you have got a `postgres` instance available somewhere. Also, make sure that the project directory in in your `PYTHONPATH`.
+
+```bash
+python models/init_db.py --db-endpoint postgresql://postgres:root@localhost:5432/postgres
+```
+
+And then add a user to login with:
+```bash
+python models/add_user.py --db-endpoint postgresql://postgres:root@localhost:5432/postgres --user-email admin@admin.com --password 123
+```
+
+## Running the application
 
 In separate ternminal windows, run the manager and an executor instance, but before that, export the following env variables:
 
