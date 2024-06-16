@@ -55,4 +55,16 @@ and the executor
 ezrules evaluator --db-endpoint postgresql://postgres:root@localhost:5432/postgres
 ```
 
+By default, the manager will start at http://0.0.0.0:8888. Go there and login with the details above. Then click `Add rule` and create a test configuration as shown on the screenshot:
+![image](https://github.com/sofeikov/ezrules/assets/6204851/121941f8-81f1-4a6a-8271-e07acf7613b2)
+
+Click `Submit`.
+
+The new rule will be automatically picked up by the evaluator running in the second terminal. Test your new rule with 
+
+```bash
+curl -X POST -H "Content-Type: application/json" -d '{"age": 25, "amount": 950}' http://localhost:9999/evaluate
+```
+
+This will return `["CANCEL"]`
 # K8s cluster
