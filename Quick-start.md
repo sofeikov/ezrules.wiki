@@ -4,31 +4,35 @@ ezrules is composed of two parts: `ezrule manager` and `ezrule executor`. The fo
 
 The below tutorial shows how to get started locally and on a on-premise k8s cluster. For both cases you will need a postgres database running and availbale to the both manager and executor.
 
-The following need to be installed in order to get through the tutorial
-
-1. docker
-2. pipenv
+If you do not have a local postgres instance running, you may need `docker` running on your machine.
 
 # Local setup
 
 ## Preparing the environment
-Go the project folder. First, get an test database running:
+Install `ezrules` with 
+```
+pip install ezrules
+```
 
-`./scripts/run_postgres_locally.sh`
+First, get and get the database running:
+
+```bash
+docker run --rm -it --name postgresql16 -p 5432:5432 -e POSTGRES_PASSWORD=root -e POSTGRES_HOST_AUTH=trust -e LC_CTYPE=en_US.UTF-8 -e PG_HOST=localhost postgres:16.0-alpine3.18
+```
 
 This will pull `postgres16` image and run it in a container.
  
 Next, install the dependancies with `pipenv install` and activate the new enviroment with `pipenv shell`.
 
-First, we need to setup the environment. Make sure you have got a `postgres` instance available somewhere. Also, make sure that the project directory in in your `PYTHONPATH`.
+First, we need to setup the environment.
 
 ```bash
-python models/init_db.py --db-endpoint postgresql://postgres:root@localhost:5432/postgres
+ezrules init-db --db-endpoint postgresql://postgres:root@localhost:5432/postgres
 ```
 
 And then add a user to login with:
 ```bash
-python models/add_user.py --db-endpoint postgresql://postgres:root@localhost:5432/postgres --user-email admin@admin.com --password 123
+ezrules add-user --db-endpoint postgresql://postgres:root@localhost:5432/postgres --user-email admin@admin.com --password 123
 ```
 
 ## Running the application
@@ -42,15 +46,13 @@ export APP_SECRET=123
 ```
 
 ```bash
-python -m flask --app backend.ezruleapp:app run --port 8888 --no-debugger --no-reload
+ezrules manager --db-endpoint postgresql://postgres:root@localhost:5432/postgres
 ```
 
 and the executor
 
 ```bash
-python -m flask --app backend.ezrulevalapp:app run --port 9999 --no-debugger --no-reload
+ezrules evaluator --db-endpoint postgresql://postgres:root@localhost:5432/postgres
 ```
-
-## Running things with proper WSGI
 
 # K8s cluster
